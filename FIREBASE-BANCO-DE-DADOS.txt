@@ -1,0 +1,60 @@
+COMO LIGAR O BANCO DE DADOS DO FIREBASE
+
+Seu site pode continuar no GitHub Pages.
+O Firebase sera usado para salvar:
+- produtos
+- precos
+- fotos novas
+- aberto/fechado
+- taxa de entrega
+- WhatsApp, endereco e Instagram
+
+1. CRIAR APP WEB NO FIREBASE
+- Abra o projeto BATALHASNACK no Firebase.
+- Clique em Adicionar app.
+- Escolha o icone da Web: </>.
+- Nome pode ser: cardapio-web.
+- Depois copie o objeto firebaseConfig.
+
+2. COLAR A CONFIGURACAO
+- Abra o arquivo firebase-config.js.
+- Troque os textos COLE_AQUI pelos dados do Firebase.
+- Salve o arquivo.
+
+3. ATIVAR FIRESTORE
+- No Firebase, va em Bancos de dados e armazenamento > Firestore Database.
+- Clique em Criar banco de dados.
+- Pode comecar em modo teste para configurar rapido.
+- Depois publique as regras do arquivo firestore.rules.
+
+4. ATIVAR STORAGE
+- No Firebase, va em Bancos de dados e armazenamento > Storage.
+- Clique em Comecar.
+- Depois publique as regras do arquivo storage.rules.
+
+5. REGRAS SIMPLES PARA FUNCIONAR
+As regras desta pasta liberam leitura e escrita no cardapio:
+- firestore.rules
+- storage.rules
+
+IMPORTANTE:
+Esse modo e simples para o cardapio funcionar rapido.
+A senha do admin esconde a tela, mas nao e uma seguranca forte contra alguem tecnico.
+Para seguranca profissional, o proximo passo e ligar Firebase Authentication.
+
+6. SUBIR NO GITHUB
+Depois de editar firebase-config.js, envie para o GitHub estes arquivos junto com o site:
+- index.html
+- admin.html
+- firebase-config.js
+- assets
+- firestore.rules
+- storage.rules
+- .nojekyll
+
+7. COMO USAR
+- Abra o site normal no GitHub.
+- Abra /admin.html.
+- Senha padrao: batalha123.
+- Altere e salve.
+- Os outros celulares vao ver a mudanca porque o site le o Firebase.

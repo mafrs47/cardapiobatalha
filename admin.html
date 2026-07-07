@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Administrador | Batalha</title>
+  <style>
+    :root {
+      --green: #16a34a;
+      --dark: #07110c;
+      --surface: #101a14;
+      --card: #ffffff;
+      --line: rgba(255, 255, 255, .12);
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 78% 0%, rgba(22, 163, 74, .22), transparent 36%),
+        linear-gradient(180deg, #07110c, #050807);
+      color: #f8fff9;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: var(--radius);
+      padding: 0 14px;
+      font-weight: 900;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform .22s cubic-bezier(.25, .9, .25, 1), opacity .22s ease;
+    }
+
+    button:active {
+      transform: scale(.985) translateY(1px);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #d9e2dc;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: #fff;
+      color: #111827;
+      outline: 0;
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    label,
+    .label {
+      display: block;
+      margin-bottom: 6px;
+      color: #193626;
+      font-size: .86rem;
+      font-weight: 900;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - clamp(20px, 5vw, 32px)));
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .auth-card {
+      width: min(420px, 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(255, 255, 255, .96);
+      color: #111827;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, .34);
+    }
+
+    .auth-card h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .auth-card p {
+      margin: 8px 0 14px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .auth-error {
+      min-height: 22px;
+      margin: 8px 0 0;
+      color: var(--danger);
+      font-size: .86rem;
+      font-weight: 850;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .topbar span {
+      color: rgba(255, 255, 255, .68);
+      font-size: .88rem;
+      font-weight: 750;
+    }
+
+    .link-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border-radius: var(--radius);
+      padding: 0 12px;
+      background: #fff;
+      color: #0f2f20;
+      text-decoration: none;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: rgba(255, 255, 255, .96);
+      color: #111827;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .26);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #d9e2dc;
+      border-radius: var(--radius);
+      background: #f6fbf8;
+    }
+
+    .switch {
+      position: relative;
+      width: 58px;
+      height: 34px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .switch span {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #b91c1c;
+      transition: .22s ease;
+    }
+
+    .switch span::after {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: .22s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+    }
+
+    .switch input:checked + span {
+      background: var(--green);
+    }
+
+    .switch input:checked + span::after {
+      transform: translateX(24px);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .primary {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #102c1e;
+      color: #fff;
+    }
+
+    .ghost {
+      border: 1px solid #d9e2dc;
+      background: #fff;
+      color: #102c1e;
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .hint {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.35;
+    }
+
+    .preview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius);
+      background: #eef4ef;
+      object-fit: cover;
+      border: 1px solid #d9e2dc;
+      content-visibility: auto;
+    }
+
+    .product-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .product-item {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 9px;
+      border: 1px solid #d9e2dc;
+      border-radius: var(--radius);
+      background: #fff;
+      content-visibility: auto;
+      contain-intrinsic-size: 100px;
+    }
+
+    .product-item img {
+      width: 78px;
+      height: 78px;
+      border-radius: var(--radius);
+      object-fit: cover;
+      background: #eef4ef;
+    }
+
+    .product-item h3 {
+      margin: 0;
+      font-size: .98rem;
+    }
+
+    .product-item p {
+      margin: 3px 0 8px;
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.35;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .item-actions button {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: .84rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      width: min(420px, calc(100% - 24px));
+      min-height: 44px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      background: #102c1e;
+      color: #fff;
+      padding: 0 14px;
+      font-weight: 900;
+      transform: translateX(-50%);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, .25);
+    }
+
+    .toast.is-visible {
+      display: flex;
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        display: grid;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .link-button,
+      .topbar-actions button {
+        width: 100%;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row {
+        align-items: flex-start;
+      }
+
+      .product-item {
+        grid-template-columns: 64px 1fr;
+      }
+
+      .product-item img {
+        width: 64px;
+        height: 64px;
+      }
+
+      .item-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .topbar-actions,
+      .item-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+    }
+
+    @media (min-width: 860px) {
+      .grid {
+        grid-template-columns: 390px 1fr;
+        align-items: start;
+      }
+
+      .form-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-screen" id="authScreen">
+    <form class="auth-card" id="authForm">
+      <h1>Entrar no administrador</h1>
+      <p>Digite a senha para editar produtos, fotos e status da loja.</p>
+      <div>
+        <label for="adminPassword">Senha</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required autofocus>
+      </div>
+      <button class="primary" type="submit" style="width: 100%; margin-top: 12px;">Entrar</button>
+      <div class="auth-error" id="authError"></div>
+    </form>
+  </section>
+
+  <main class="shell" id="adminShell" hidden>
+    <div class="topbar">
+      <div>
+        <h1>Administrador</h1>
+        <span>Batalha Snack Burger Grill</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="link-button" href="index.html">Ver site</a>
+        <button class="ghost" type="button" id="logoutAdmin">Sair</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Status da loja</h2>
+        <div class="status-row">
+          <div>
+            <strong id="statusText">Loja aberta</strong>
+            <p class="hint">Quando estiver fechada, o cliente vê o aviso e não consegue pedir.</p>
+          </div>
+          <label class="switch" aria-label="Abrir ou fechar loja">
+            <input id="storeOpen" type="checkbox">
+            <span></span>
+          </label>
+        </div>
+
+        <div class="form-grid" style="margin-top: 12px;">
+          <div>
+            <label for="closedMessage">Mensagem quando estiver fechado</label>
+            <textarea id="closedMessage">No momento não estamos recebendo pedidos pelo site.</textarea>
+          </div>
+          <div class="form-grid two">
+            <div>
+              <label for="storeName">Nome da loja</label>
+              <input id="storeName">
+            </div>
+            <div>
+              <label for="whatsappNumber">WhatsApp</label>
+              <input id="whatsappNumber" inputmode="tel">
+            </div>
+            <div>
+              <label for="storeInstagram">Instagram</label>
+              <input id="storeInstagram" placeholder="@batalha">
+            </div>
+            <div>
+              <label for="deliveryFee">Taxa de entrega</label>
+              <input id="deliveryFee" inputmode="decimal" placeholder="Ex: 5,99">
+            </div>
+            <div>
+              <label for="openingHours">Horário de funcionamento</label>
+              <input id="openingHours" placeholder="Ex: Segunda a domingo, 18h às 23h30">
+            </div>
+            <div>
+              <label for="storeAddress">Endereço</label>
+              <input id="storeAddress" placeholder="Endereço da loja">
+            </div>
+            <div>
+              <label for="headerLogoPhoto">Logo pequena do topo</label>
+              <input id="headerLogoPhoto" type="file" accept="image/*">
+            </div>
+            <div>
+              <label for="bannerLogoPhoto">Logo grande do banner</label>
+              <input id="bannerLogoPhoto" type="file" accept="image/*">
+            </div>
+            <div>
+              <span class="label">Prévia logo topo</span>
+              <img class="preview" id="headerLogoPreview" alt="Prévia da logo do topo" width="320" height="320" decoding="async">
+            </div>
+            <div>
+              <span class="label">Prévia logo banner</span>
+              <img class="preview" id="bannerLogoPreview" alt="Prévia da logo do banner" width="878" height="541" decoding="async">
+            </div>
+          </div>
+          <button class="primary" type="button" id="saveStore">Salvar status e dados</button>
+          <div class="form-grid two">
+            <div>
+              <label for="newAdminPassword">Nova senha do administrador</label>
+              <input id="newAdminPassword" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
+            </div>
+            <div>
+              <label for="confirmAdminPassword">Confirmar senha</label>
+              <input id="confirmAdminPassword" type="password" autocomplete="new-password">
+            </div>
+          </div>
+          <button class="secondary" type="button" id="changePassword">Alterar senha</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Produtos</h2>
+        <form id="productForm" class="form-grid">
+          <input id="productId" type="hidden">
+          <div class="form-grid two">
+            <div>
+              <label for="productName">Nome</label>
+              <input id="productName" required placeholder="Ex: X Burguer">
+            </div>
+            <div>
+              <label for="productCategory">Categoria</label>
+              <input id="productCategory" list="categoryList" required placeholder="Ex: Hambúrguer Tradicional">
+              <datalist id="categoryList"></datalist>
+            </div>
+          </div>
+          <div class="form-grid two">
+            <div>
+              <label for="productPrice">Preço</label>
+              <input id="productPrice" required inputmode="decimal" placeholder="Ex: 20">
+            </div>
+            <div>
+              <label for="productPricePrefix">Texto do preço</label>
+              <input id="productPricePrefix" placeholder="Ex: A partir de">
+            </div>
+          </div>
+          <div>
+            <label for="productShort">Descrição curta</label>
+            <input id="productShort" placeholder="Aparece no card">
+          </div>
+          <div>
+            <label for="productDescription">Descrição completa</label>
+            <textarea id="productDescription"></textarea>
+          </div>
+          <div>
+            <label for="productIngredients">Ingredientes</label>
+            <textarea id="productIngredients" placeholder="Separe por vírgula"></textarea>
+          </div>
+          <div>
+            <label for="productOptions">Opções</label>
+            <textarea id="productOptions" placeholder="Uma por linha. Ex:&#10;Carne bovina = 20&#10;Frango = 18"></textarea>
+            <p class="hint">Use opções para sabores, tamanhos ou tipos. Se colocar preço, o carrinho usa o preço da opção.</p>
+          </div>
+          <div>
+            <label for="productPhoto">Foto</label>
+            <input id="productPhoto" type="file" accept="image/*">
+            <p class="hint">A foto é otimizada antes de salvar.</p>
+            <img class="preview" id="photoPreview" alt="Prévia do produto" width="960" height="540" decoding="async">
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit" id="saveProduct">Salvar produto</button>
+            <button class="ghost" type="button" id="clearForm">Limpar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" style="grid-column: 1 / -1;">
+        <div class="topbar" style="margin-bottom: 12px;">
+          <h2 style="margin: 0;">Lista de produtos</h2>
+          <button class="danger" type="button" id="resetCatalog">Restaurar padrão</button>
+        </div>
+        <div class="product-list" id="productList"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+    import { firebaseConfig, firebaseEnabled, firebaseStorageEnabled } from "./firebase-config.js";
+
+    const firebaseApp = firebaseEnabled ? initializeApp(firebaseConfig) : null;
+    const firebaseDb = firebaseApp ? getFirestore(firebaseApp) : null;
+    const firebaseStorage = firebaseApp && firebaseStorageEnabled ? getStorage(firebaseApp) : null;
+    const siteDocRef = firebaseDb ? doc(firebaseDb, "cardapio", "site") : null;
+
+    const STORAGE_KEY = "batalha-cardapio-admin-v1";
+    const PASSWORD_KEY = "batalha-admin-password-v1";
+    const AUTH_KEY = "batalha-admin-auth-v1";
+    const DEFAULT_PASSWORD = "batalha123";
+    const CATALOG_VERSION = 3;
+
+    const espetoGuarnicaoCopy = {
+      short: "Todos os espetos acompanham guarnição.",
+      description: "Escolha uma opção de espeto. Todos acompanham guarnição: arroz, maionese, vatapá, vinagrete e farofa.",
+      ingredients: ["Espeto", "Arroz", "Maionese", "Vatapá", "Vinagrete", "Farofa"]
+    };
+
+    const defaultRestaurant = {
+      name: "Batalha Snack Burger Grill",
+      logoSrc: "assets/batalha-logo-nova-icon.png",
+      bannerLogoSrc: "assets/batalha-logo-cropped.png",
+      isOpen: true,
+      closedMessage: "No momento não estamos recebendo pedidos pelo site.",
+      openingHours: "Segunda a domingo, 18h às 23h30",
+      address: "Estrada do Ajartuba, ao lado da casa do professor Batalha - Bairro Campinas",
+      instagram: "@batalha",
+      whatsappNumber: "5597984067653",
+      deliveryFee: 5.99
+    };
+
+    const defaultProducts = [
+      {
+        id: "x-burger",
+        name: "X Burguer",
+        category: "Hambúrguer Tradicional",
+        price: 12,
+        short: "Pão, hambúrguer, queijo, alface e tomate.",
+        description: "Hambúrguer tradicional com pão, hambúrguer, queijo, alface e tomate.",
+        ingredients: ["Pão", "Hambúrguer", "Queijo", "Alface", "Tomate"],
+        options: [],
+        image: "assets/product-x-burguer-opt.jpg"
+      },
+      {
+        id: "x-salada",
+        name: "X Salada",
+        category: "Hambúrguer Tradicional",
+        price: 14,
+        short: "Pão, hambúrguer, queijo, presunto, ovo, alface e tomate.",
+        description: "X Salada com pão, hambúrguer, queijo, presunto, ovo, alface e tomate.",
+        ingredients: ["Pão", "Hambúrguer", "Queijo", "Presunto", "Ovo", "Alface", "Tomate"],
+        options: [],
+        image: "assets/product-x-salada-opt.jpg"
+      },
+      {
+        id: "x-salada-especial",
+        name: "X Salada Especial",
+        category: "Hambúrguer Tradicional",
+        price: 18,
+        short: "Pão, hambúrguer duplo, queijo, presunto, ovo, alface e tomate.",
+        description: "X Salada Especial com pão, hambúrguer duplo, queijo, presunto, ovo, alface e tomate.",
+        ingredients: ["Pão", "Hambúrguer duplo", "Queijo", "Presunto", "Ovo", "Alface", "Tomate"],
+        options: [],
+        image: "assets/product-x-salada-especial-opt.jpg"
+      },
+      {
+        id: "x-salada-bacon",
+        name: "X Salada Bacon",
+        category: "Hambúrguer Tradicional",
+        price: 18,
+        short: "Pão, hambúrguer, bacon, queijo, presunto, ovo, alface e tomate.",
+        description: "X Salada Bacon com pão, hambúrguer, bacon, queijo, presunto, ovo, alface e tomate.",
+        ingredients: ["Pão", "Hambúrguer", "Bacon", "Queijo", "Presunto", "Ovo", "Alface", "Tomate"],
+        options: [],
+        image: "assets/product-x-salada-bacon-opt.jpg"
+      },
+      {
+        id: "b-classico",
+        name: "B. Clássico",
+        category: "Hambúrguer Caseiro",
+        price: 25,
+        short: "Combo especial com pão, hambúrguer, queijo, alface e tomate.",
+        description: "B. Clássico combo especial com pão, hambúrguer, queijo, alface e tomate.",
+        ingredients: ["Pão", "Hambúrguer", "Queijo", "Alface", "Tomate"],
+        options: [],
+        image: "assets/product-b-classico-opt.jpg"
+      },
+      {
+        id: "b-bacon",
+        name: "B. Bacon",
+        category: "Hambúrguer Caseiro",
+        price: 35,
+        short: "Combo especial com bacon, ovo, presunto, queijo, alface e tomate.",
+        description: "B. Bacon combo especial com pão, hambúrguer, queijo, presunto, ovo, bacon, alface e tomate.",
+        ingredients: ["Pão", "Hambúrguer", "Queijo", "Presunto", "Ovo", "Bacon", "Alface", "Tomate"],
+        options: [],
+        image: "assets/product-b-bacon-opt.jpg"
+      },
+      {
+        id: "hot-dog-simples",
+        name: "Hot Dog Simples",
+        category: "Hot Dogs",
+        price: 7,
+        short: "Hot dog simples da casa.",
+        description: "Hot Dog Simples conforme cardápio Batalha.",
+        ingredients: ["Pão", "Salsicha", "Molho"],
+        options: [],
+        image: "assets/product-hot-dog-simples-opt.jpg"
+      },
+      {
+        id: "hot-dog-bacon",
+        name: "Hot Dog Bacon",
+        category: "Hot Dogs",
+        price: 12,
+        short: "Hot dog com bacon.",
+        description: "Hot Dog Bacon conforme cardápio Batalha.",
+        ingredients: ["Pão", "Salsicha", "Bacon", "Molho"],
+        options: [],
+        image: "assets/product-hot-dog-bacon-opt.jpg"
+      },
+      {
+        id: "espeto",
+        name: "Espeto",
+        category: "Espetos",
+        price: 8,
+        pricePrefix: "A partir de",
+        short: "Todos os espetos acompanham guarnição.",
+        description: "Escolha uma opção de espeto. Todos acompanham guarnição: arroz, maionese, vatapá, vinagrete e farofa.",
+        ingredients: ["Espeto", "Arroz", "Maionese", "Vatapá", "Vinagrete", "Farofa"],
+        options: [
+          { label: "Carne bovina", price: 20 },
+          { label: "Frango", price: 18 },
+          { label: "Linguiça", price: 20 },
+          { label: "Queijo coalho", price: 10 },
+          { label: "Porco", price: 20 },
+          { label: "Kafta de carne", price: 20 },
+          { label: "Pão de alho", price: 8 }
+        ],
+        image: "assets/product-espeto-opt.jpg"
+      },
+      {
+        id: "refri-lata",
+        name: "Refri Lata",
+        category: "Bebidas",
+        price: 8,
+        short: "Coca-Cola, Fanta Uva, Fanta Laranja ou Guaraná Antarctica.",
+        description: "Refrigerante lata gelado. Escolha uma opção: Coca-Cola, Fanta Uva, Fanta Laranja ou Guaraná Antarctica.",
+        ingredients: ["Lata", "Gelado"],
+        options: ["Coca-Cola", "Fanta Uva", "Fanta Laranja", "Guaraná Antarctica"],
+        image: "assets/product-refri-lata-opt.jpg"
+      },
+      {
+        id: "refri-1-litro",
+        name: "Refri 1 Litro",
+        category: "Bebidas",
+        price: 15,
+        short: "Coca-Cola, Fanta Uva, Fanta Laranja ou Guaraná Antarctica.",
+        description: "Refrigerante 1 litro gelado. Escolha uma opção: Coca-Cola, Fanta Uva, Fanta Laranja ou Guaraná Antarctica.",
+        ingredients: ["1 litro", "Gelado"],
+        options: ["Coca-Cola", "Fanta Uva", "Fanta Laranja", "Guaraná Antarctica"],
+        image: "assets/product-refri-1-litro-opt.jpg"
+      },
+      {
+        id: "suco-natural",
+        name: "Suco Natural",
+        category: "Bebidas",
+        price: 10,
+        short: "Sabores: maracujá, cupuaçu ou goiaba.",
+        description: "Suco natural gelado. Escolha uma opção: maracujá, cupuaçu ou goiaba.",
+        ingredients: ["Suco natural", "Gelado"],
+        options: ["Maracujá", "Cupuaçu", "Goiaba"],
+        image: "assets/product-suco-natural-opt.jpg"
+      }
+    ];
+
+    let state = loadState();
+    let editingImage = "";
+    let toastTimer;
+
+    const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const el = {
+      authScreen: document.getElementById("authScreen"),
+      authForm: document.getElementById("authForm"),
+      adminPassword: document.getElementById("adminPassword"),
+      authError: document.getElementById("authError"),
+      adminShell: document.getElementById("adminShell"),
+      logoutAdmin: document.getElementById("logoutAdmin"),
+      storeOpen: document.getElementById("storeOpen"),
+      statusText: document.getElementById("statusText"),
+      closedMessage: document.getElementById("closedMessage"),
+      storeName: document.getElementById("storeName"),
+      whatsappNumber: document.getElementById("whatsappNumber"),
+      storeInstagram: document.getElementById("storeInstagram"),
+      deliveryFee: document.getElementById("deliveryFee"),
+      openingHours: document.getElementById("openingHours"),
+      storeAddress: document.getElementById("storeAddress"),
+      headerLogoPhoto: document.getElementById("headerLogoPhoto"),
+      bannerLogoPhoto: document.getElementById("bannerLogoPhoto"),
+      headerLogoPreview: document.getElementById("headerLogoPreview"),
+      bannerLogoPreview: document.getElementById("bannerLogoPreview"),
+      saveStore: document.getElementById("saveStore"),
+      newAdminPassword: document.getElementById("newAdminPassword"),
+      confirmAdminPassword: document.getElementById("confirmAdminPassword"),
+      changePassword: document.getElementById("changePassword"),
+      productForm: document.getElementById("productForm"),
+      productId: document.getElementById("productId"),
+      productName: document.getElementById("productName"),
+      productCategory: document.getElementById("productCategory"),
+      productPrice: document.getElementById("productPrice"),
+      productPricePrefix: document.getElementById("productPricePrefix"),
+      productShort: document.getElementById("productShort"),
+      productDescription: document.getElementById("productDescription"),
+      productIngredients: document.getElementById("productIngredients"),
+      productOptions: document.getElementById("productOptions"),
+      productPhoto: document.getElementById("productPhoto"),
+      photoPreview: document.getElementById("photoPreview"),
+      categoryList: document.getElementById("categoryList"),
+      productList: document.getElementById("productList"),
+      clearForm: document.getElementById("clearForm"),
+      resetCatalog: document.getElementById("resetCatalog"),
+      toast: document.getElementById("toast")
+    };
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function getPassword() {
+      return localStorage.getItem(PASSWORD_KEY) || DEFAULT_PASSWORD;
+    }
+
+    function showAdmin() {
+      el.authScreen.hidden = true;
+      el.adminShell.hidden = false;
+      render();
+    }
+
+    function showLogin() {
+      el.authScreen.hidden = false;
+      el.adminShell.hidden = true;
+      el.adminPassword.value = "";
+      window.setTimeout(() => el.adminPassword.focus(), 50);
+    }
+
+    function checkAuth() {
+      if (sessionStorage.getItem(AUTH_KEY) === "ok") {
+        showAdmin();
+        return;
+      }
+      showLogin();
+    }
+
+    function normalizeImagePath(image) {
+      return String(image || "assets/product-x-burguer-opt.jpg").replace(/(assets\/product-[^"']+)\.webp$/i, "$1.jpg");
+    }
+
+    function applyCatalogMigrations(productList, catalogVersion = 0) {
+      const productsWithCompatibleImages = productList.map((product) => ({
+        ...product,
+        image: normalizeImagePath(product.image)
+      }));
+      if (Number(catalogVersion) >= CATALOG_VERSION) return productsWithCompatibleImages;
+      return productsWithCompatibleImages.map((product) => {
+        if (product.id !== "espeto") return product;
+        return { ...product, ...espetoGuarnicaoCopy };
+      });
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved?.products?.length) {
+          const savedCatalogVersion = Number(saved.catalogVersion) || 0;
+          return {
+            catalogVersion: CATALOG_VERSION,
+            restaurant: { ...defaultRestaurant, ...saved.restaurant },
+            products: applyCatalogMigrations(saved.products, savedCatalogVersion)
+          };
+        }
+      } catch (error) {
+        console.warn(error);
+      }
+
+      return {
+        catalogVersion: CATALOG_VERSION,
+        restaurant: clone(defaultRestaurant),
+        products: clone(defaultProducts)
+      };
+    }
+
+    function normalizeRemoteState(saved) {
+      const savedCatalogVersion = Number(saved?.catalogVersion) || 0;
+      return {
+        catalogVersion: CATALOG_VERSION,
+        restaurant: { ...defaultRestaurant, ...(saved?.restaurant || {}) },
+        products: Array.isArray(saved?.products) && saved.products.length
+          ? applyCatalogMigrations(saved.products, savedCatalogVersion)
+          : clone(defaultProducts),
+        updatedAt: saved?.updatedAt || new Date().toISOString()
+      };
+    }
+
+    async function loadRemoteState() {
+      if (!siteDocRef) {
+        showToast("Firebase ainda nao configurado");
+        return;
+      }
+
+      try {
+        const snapshot = await getDoc(siteDocRef);
+        if (snapshot.exists()) {
+          state = normalizeRemoteState(snapshot.data());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          showToast("Dados do Firebase carregados");
+          return;
+        }
+
+        await saveState("Cardapio inicial salvo no Firebase");
+      } catch (error) {
+        console.warn("Nao foi possivel carregar o Firebase.", error);
+        showToast("Erro ao carregar Firebase");
+      }
+    }
+
+    async function saveState(message = "Salvo") {
+      state.catalogVersion = CATALOG_VERSION;
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+
+      if (!siteDocRef) {
+        showToast(`${message} neste aparelho`);
+        return;
+      }
+
+      try {
+        await setDoc(siteDocRef, {
+          catalogVersion: state.catalogVersion,
+          restaurant: state.restaurant,
+          products: state.products,
+          updatedAt: serverTimestamp()
+        });
+        showToast(`${message} para todos`);
+      } catch (error) {
+        console.warn("Nao foi possivel salvar no Firebase.", error);
+        showToast("Salvo neste aparelho. Erro no Firebase");
+      }
+    }
+
+    function formatPrice(value) {
+      return money.format(Number(value) || 0);
+    }
+
+    function slugify(text) {
+      return String(text || "produto")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || `produto-${Date.now()}`;
+    }
+
+    function parsePrice(value) {
+      return Number(String(value || "0").replace(",", ".")) || 0;
+    }
+
+    function parseIngredients(value) {
+      return String(value || "")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function parseOptions(value) {
+      return String(value || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [label, price] = line.split("=").map((part) => part.trim());
+          if (!price) return label;
+          return { label, price: parsePrice(price) };
+        });
+    }
+
+    function optionsToText(options = []) {
+      return options.map((option) => {
+        if (typeof option === "string") return option;
+        return Number.isFinite(Number(option.price)) ? `${option.label} = ${option.price}` : option.label;
+      }).join("\n");
+    }
+
+    async function fileToOptimizedDataUrl(file, width = 960, height = 540, quality = .76) {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height);
+      const scaledWidth = bitmap.width * scale;
+      const scaledHeight = bitmap.height * scale;
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, (canvas.width - scaledWidth) / 2, (canvas.height - scaledHeight) / 2, scaledWidth, scaledHeight);
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    async function uploadImageToFirebase(dataUrl, folder, name) {
+      if (!firebaseStorage) return dataUrl;
+
+      try {
+        const cleanName = slugify(name || "imagem");
+        const imageRef = ref(firebaseStorage, `cardapio/${folder}/${Date.now()}-${cleanName}.jpg`);
+        await uploadString(imageRef, dataUrl, "data_url");
+        return await getDownloadURL(imageRef);
+      } catch (error) {
+        console.warn("Nao foi possivel enviar a imagem para o Firebase Storage.", error);
+        showToast("Imagem salva localmente. Erro no Storage");
+        return dataUrl;
+      }
+    }
+
+    function normalizeInstagram(value) {
+      const clean = value.trim();
+      if (!clean) return defaultRestaurant.instagram;
+      return clean.startsWith("@") ? clean : `@${clean}`;
+    }
+
+    function readStoreForm() {
+      state.restaurant = {
+        ...state.restaurant,
+        name: el.storeName.value.trim() || defaultRestaurant.name,
+        whatsappNumber: el.whatsappNumber.value.replace(/\D/g, ""),
+        instagram: normalizeInstagram(el.storeInstagram.value),
+        deliveryFee: el.deliveryFee.value.trim() ? parsePrice(el.deliveryFee.value) : defaultRestaurant.deliveryFee,
+        openingHours: el.openingHours.value.trim() || defaultRestaurant.openingHours,
+        address: el.storeAddress.value.trim() || defaultRestaurant.address,
+        isOpen: el.storeOpen.checked,
+        closedMessage: el.closedMessage.value.trim() || defaultRestaurant.closedMessage
+      };
+    }
+
+    function fillStoreForm() {
+      el.storeOpen.checked = state.restaurant.isOpen !== false;
+      el.statusText.textContent = el.storeOpen.checked ? "Loja aberta" : "Loja fechada";
+      el.closedMessage.value = state.restaurant.closedMessage || defaultRestaurant.closedMessage;
+      el.storeName.value = state.restaurant.name || defaultRestaurant.name;
+      el.whatsappNumber.value = state.restaurant.whatsappNumber || "";
+      el.storeInstagram.value = state.restaurant.instagram || defaultRestaurant.instagram;
+      el.deliveryFee.value = String(state.restaurant.deliveryFee ?? defaultRestaurant.deliveryFee).replace(".", ",");
+      el.openingHours.value = state.restaurant.openingHours || defaultRestaurant.openingHours;
+      el.storeAddress.value = state.restaurant.address || defaultRestaurant.address;
+      el.headerLogoPreview.src = state.restaurant.logoSrc || defaultRestaurant.logoSrc;
+      el.bannerLogoPreview.src = state.restaurant.bannerLogoSrc || defaultRestaurant.bannerLogoSrc;
+    }
+
+    function readProductForm() {
+      const name = el.productName.value.trim();
+      const id = el.productId.value || slugify(name);
+      return {
+        id,
+        name,
+        category: el.productCategory.value.trim() || "Outros",
+        price: parsePrice(el.productPrice.value),
+        pricePrefix: el.productPricePrefix.value.trim(),
+        short: el.productShort.value.trim(),
+        description: el.productDescription.value.trim() || el.productShort.value.trim(),
+        ingredients: parseIngredients(el.productIngredients.value),
+        options: parseOptions(el.productOptions.value),
+        image: editingImage || "assets/product-x-burguer-opt.jpg"
+      };
+    }
+
+    function fillProductForm(product) {
+      el.productId.value = product.id;
+      el.productName.value = product.name;
+      el.productCategory.value = product.category;
+      el.productPrice.value = product.price;
+      el.productPricePrefix.value = product.pricePrefix || "";
+      el.productShort.value = product.short || "";
+      el.productDescription.value = product.description || "";
+      el.productIngredients.value = (product.ingredients || []).join(", ");
+      el.productOptions.value = optionsToText(product.options || []);
+      editingImage = product.image;
+      el.photoPreview.src = editingImage;
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function clearProductForm() {
+      el.productForm.reset();
+      el.productId.value = "";
+      editingImage = "";
+      el.photoPreview.removeAttribute("src");
+    }
+
+    function renderCategories() {
+      const categories = [...new Set(state.products.map((product) => product.category))].sort();
+      el.categoryList.innerHTML = categories.map((category) => `<option value="${category}"></option>`).join("");
+    }
+
+    function productPriceLabel(product) {
+      const optionPrices = (product.options || [])
+        .filter((option) => typeof option !== "string" && Number.isFinite(Number(option.price)))
+        .map((option) => Number(option.price));
+      if (product.pricePrefix && optionPrices.length) {
+        return `${product.pricePrefix} ${formatPrice(Math.min(...optionPrices))}`;
+      }
+      return formatPrice(product.price);
+    }
+
+    function renderProducts() {
+      el.productList.innerHTML = state.products.map((product) => `
+        <article class="product-item">
+          <img src="${product.image}" alt="${product.name}" width="96" height="96" loading="lazy" decoding="async">
+          <div>
+            <h3>${product.name} · ${productPriceLabel(product)}</h3>
+            <p>${product.category} — ${product.short || "Sem descrição curta"}</p>
+            <div class="item-actions">
+              <button class="secondary" type="button" data-edit="${product.id}">Editar</button>
+              <button class="danger" type="button" data-delete="${product.id}">Remover</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function render() {
+      fillStoreForm();
+      renderCategories();
+      renderProducts();
+    }
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      el.toast.textContent = message;
+      el.toast.classList.add("is-visible");
+      toastTimer = window.setTimeout(() => el.toast.classList.remove("is-visible"), 1800);
+    }
+
+    el.authForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (el.adminPassword.value === getPassword()) {
+        sessionStorage.setItem(AUTH_KEY, "ok");
+        el.authError.textContent = "";
+        showAdmin();
+        showToast("Acesso liberado");
+        return;
+      }
+
+      el.authError.textContent = "Senha incorreta.";
+      el.adminPassword.select();
+    });
+
+    el.logoutAdmin.addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      showLogin();
+    });
+
+    el.storeOpen.addEventListener("change", () => {
+      readStoreForm();
+      saveState(state.restaurant.isOpen ? "Loja aberta" : "Loja fechada");
+    });
+
+    el.saveStore.addEventListener("click", () => {
+      readStoreForm();
+      saveState("Status salvo");
+    });
+
+    el.headerLogoPhoto.addEventListener("change", async () => {
+      const file = el.headerLogoPhoto.files?.[0];
+      if (!file) return;
+      readStoreForm();
+      const optimizedImage = await fileToOptimizedDataUrl(file, 320, 320, .82);
+      state.restaurant.logoSrc = await uploadImageToFirebase(optimizedImage, "logos", "logo-topo");
+      el.headerLogoPreview.src = state.restaurant.logoSrc;
+      saveState("Logo do topo salva");
+    });
+
+    el.bannerLogoPhoto.addEventListener("change", async () => {
+      const file = el.bannerLogoPhoto.files?.[0];
+      if (!file) return;
+      readStoreForm();
+      const optimizedImage = await fileToOptimizedDataUrl(file, 878, 541, .82);
+      state.restaurant.bannerLogoSrc = await uploadImageToFirebase(optimizedImage, "logos", "logo-banner");
+      el.bannerLogoPreview.src = state.restaurant.bannerLogoSrc;
+      saveState("Logo do banner salva");
+    });
+
+    el.changePassword.addEventListener("click", () => {
+      const nextPassword = el.newAdminPassword.value.trim();
+      const confirmPassword = el.confirmAdminPassword.value.trim();
+
+      if (nextPassword.length < 4) {
+        showToast("Use uma senha com pelo menos 4 caracteres");
+        return;
+      }
+
+      if (nextPassword !== confirmPassword) {
+        showToast("As senhas não conferem");
+        return;
+      }
+
+      localStorage.setItem(PASSWORD_KEY, nextPassword);
+      el.newAdminPassword.value = "";
+      el.confirmAdminPassword.value = "";
+      showToast("Senha alterada");
+    });
+
+    el.productPhoto.addEventListener("change", async () => {
+      const file = el.productPhoto.files?.[0];
+      if (!file) return;
+      const optimizedImage = await fileToOptimizedDataUrl(file);
+      editingImage = await uploadImageToFirebase(optimizedImage, "produtos", file.name);
+      el.photoPreview.src = editingImage;
+      showToast("Foto carregada");
+    });
+
+    el.productForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const product = readProductForm();
+      if (!product.name) {
+        showToast("Informe o nome do produto");
+        return;
+      }
+      const index = state.products.findIndex((item) => item.id === product.id);
+      if (index >= 0) {
+        state.products[index] = product;
+      } else {
+        state.products.push(product);
+      }
+      clearProductForm();
+      saveState("Produto salvo");
+    });
+
+    el.clearForm.addEventListener("click", clearProductForm);
+
+    el.productList.addEventListener("click", (event) => {
+      const editButton = event.target.closest("[data-edit]");
+      const deleteButton = event.target.closest("[data-delete]");
+      if (editButton) {
+        const product = state.products.find((item) => item.id === editButton.dataset.edit);
+        if (product) fillProductForm(product);
+      }
+      if (deleteButton) {
+        state.products = state.products.filter((item) => item.id !== deleteButton.dataset.delete);
+        saveState("Produto removido");
+      }
+    });
+
+    el.resetCatalog.addEventListener("click", () => {
+      if (!confirm("Restaurar o cardápio padrão?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      clearProductForm();
+      render();
+      showToast("Padrão restaurado");
+    });
+
+    async function startAdmin() {
+      checkAuth();
+      await loadRemoteState();
+    }
+
+    startAdmin();
+  </script>
+</body>
+</html>
